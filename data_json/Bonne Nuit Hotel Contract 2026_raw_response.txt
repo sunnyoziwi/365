@@ -1,0 +1,208 @@
+```json
+{
+  "hotel_information": {
+    "hotel_name": "Bonne Nuit Hotel Hanoi"
+  },
+  "contract_information": {
+    "contract_name": "Service Contract",
+    "validity_start_date": "2026-01-01",
+    "validity_end_date": "2026-12-31"
+  },
+  "room_information": [
+    {
+      "room_name": "Superior",
+      "room_category": "Standard",
+      "size_sqm": "",
+      "number_of_rooms": "",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": "Yes"
+    },
+    {
+      "room_name": "Deluxe Window",
+      "room_category": "Deluxe",
+      "size_sqm": "",
+      "number_of_rooms": "",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": "Yes"
+    },
+    {
+      "room_name": "Deluxe City View",
+      "room_category": "Deluxe",
+      "size_sqm": "",
+      "number_of_rooms": "",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": "Yes"
+    },
+    {
+      "room_name": "Family Suite with Balcony",
+      "room_category": "Suite",
+      "size_sqm": "",
+      "number_of_rooms": "",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": "Yes"
+    }
+  ],
+  "seasonal_rates": [
+    {
+      "season_name": "High Season",
+      "date_range": "2026-05-02 to 2026-09-30",
+      "rates": [
+        {
+          "room_name": "Superior",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "900000"
+        },
+        {
+          "room_name": "Deluxe Window",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1050000"
+        },
+        {
+          "room_name": "Deluxe City View",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1150000"
+        },
+        {
+          "room_name": "Family Suite with Balcony",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1600000"
+        }
+      ]
+    },
+    {
+      "season_name": "Low Season - Early Year and Year End",
+      "date_range": "2026-01-01 to 2026-05-01",
+      "rates": [
+        {
+          "room_name": "Superior",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "950000"
+        },
+        {
+          "room_name": "Deluxe Window",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1100000"
+        },
+        {
+          "room_name": "Deluxe City View",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1200000"
+        },
+        {
+          "room_name": "Family Suite with Balcony",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1700000"
+        }
+      ]
+    },
+    {
+      "season_name": "Low Season - Year End",
+      "date_range": "2026-10-01 to 2026-12-31",
+      "rates": [
+        {
+          "room_name": "Superior",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "950000"
+        },
+        {
+          "room_name": "Deluxe Window",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1100000"
+        },
+        {
+          "room_name": "Deluxe City View",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1200000"
+        },
+        {
+          "room_name": "Family Suite with Balcony",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1700000"
+        }
+      ]
+    }
+  ],
+  "policies_raw_text": {
+    "extra_bed_policy": [
+      "Extra bed request: VND 250,000 net per one per day (includes breakfast)"
+    ],
+    "child_policy": [
+      "Under 11 years old: share bed with parent - free breakfast - Maximum 02 children per room",
+      "From 12 years old up: to be considered as an adult (required 1 extra bed)"
+    ],
+    "meal_and_beverage_policy": [
+      "Daily Breakfast at hotel restaurant and open from 6:00 AM till 10:00 AM",
+      "Complimentary in house tea coffee facilities",
+      "Complimentary two bottles of mineral water per day",
+      "Special offer for additional breakfast at hotel restaurant: VND 100,000 NET per person per breakfast",
+      "Welcome seasonal fresh fruit to be served in room on the arrival date (Suite rooms only)",
+      "Discount 25% for laundry service"
+    ],
+    "checkin_checkout_policy": [
+      "Rooms confirmed shall be made available for occupancy by the Hotel after 14:00 Hours on the day of arrival",
+      "Early check-in subject to availability. For all early check-ins, we strongly recommend that you reserve the rooms the night before in order to guarantee availability",
+      "Early check-in before 8:00 am: 100% charge with breakfast",
+      "Early check-in after 8:00 am: 70% charge without breakfast",
+      "The official check-out time is 12:00 noon on the day of departure",
+      "Half day room charge for late check-out until 18:00 and full day room charge for late check-out after 18:00, subject to availability"
+    ],
+    "cancellation_and_payment_policy": [
+      "Under 7 rooms and FIT: More than 4 days prior to arrival: No cancellation fee",
+      "Under 7 rooms and FIT: Between 2 and 3 days prior to arrival: One night's stay charge",
+      "Under 7 rooms and FIT: Within 24 hours prior arrival day and no show: Full-length stay charge",
+      "A group deposit of 50% of the total revenue shall be received by the Hotel 30 days prior to the group's arrival. The Company will settle the total room revenue before the group's arrival if no credit arrangements have been (pre-) approved by the Hotel",
+      "All amendments and alterations to this agreement are valid only after written confirmation by both parties",
+      "The Hotel will not be liable or responsible to the Company for failure to execute obligations specified in this agreement directly or indirectly occasioned by or through or in consequence of war, change of status by the Vietnam Government, strikes, riots, civil unrest, acts of god or any other conditions beyond the control of the Hotel",
+      "The total amount will be settled by Party A after 10 days from the date of receipt of invoice from side B by cash or credit card or bank transfer to Party B",
+      "If Party B shall not receive payment as mentioned above, the debt is considered overdue and will be charged at 2% interest rate banks per month but not more than 30 days"
+    ],
+    "surcharges_and_other_notes": [
+      "The above rates are inclusive of 5% service charge and 10% VAT",
+      "Surcharge policy (Lunar New Year, Christmas, 30/4 & 1/5; Gregorian New Year, National Day): 100,000 VND per room",
+      "Complimentary WiFi throughout the Hotel",
+      "Complimentary Hotel computer at the Lobby with WiFi internet access",
+      "Confirmation of room(s) is subject to availability"
+    ]
+  }
+}
+```

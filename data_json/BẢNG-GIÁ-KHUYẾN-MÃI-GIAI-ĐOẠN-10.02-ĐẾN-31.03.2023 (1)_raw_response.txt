@@ -1,0 +1,158 @@
+```json
+{
+  "hotel_information": {
+    "hotel_name": "Mường Thanh Grand Cửa Lò Hotel"
+  },
+  "contract_information": {
+    "contract_name": "Birthday Anniversary Promotion Room Rate - 8 Years Establishment (30/03/2015 - 30/03/2023)",
+    "validity_start_date": "2023-02-10",
+    "validity_end_date": "2023-03-31"
+  },
+  "room_information": [
+    {
+      "room_name": "Deluxe King/Twin",
+      "room_category": "Deluxe",
+      "size_sqm": "36",
+      "number_of_rooms": "196",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": ""
+    },
+    {
+      "room_name": "Deluxe Triple",
+      "room_category": "Deluxe",
+      "size_sqm": "46",
+      "number_of_rooms": "22",
+      "bed_types": [],
+      "max_occupancy": "3",
+      "extra_bed_allowed": ""
+    },
+    {
+      "room_name": "Deluxe Family Triple",
+      "room_category": "Deluxe",
+      "size_sqm": "46",
+      "number_of_rooms": "4",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": ""
+    },
+    {
+      "room_name": "Executive Suite",
+      "room_category": "Suite",
+      "size_sqm": "78",
+      "number_of_rooms": "13",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": ""
+    },
+    {
+      "room_name": "Grand Suite",
+      "room_category": "Suite",
+      "size_sqm": "96",
+      "number_of_rooms": "9",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": ""
+    },
+    {
+      "room_name": "Royal Suite",
+      "room_category": "Suite",
+      "size_sqm": "96",
+      "number_of_rooms": "4",
+      "bed_types": [],
+      "max_occupancy": "4",
+      "extra_bed_allowed": ""
+    },
+    {
+      "room_name": "Presidential Suite",
+      "room_category": "Suite",
+      "size_sqm": "288",
+      "number_of_rooms": "1",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": ""
+    }
+  ],
+  "seasonal_rates": [
+    {
+      "season_name": "Birthday Anniversary Promotion",
+      "date_range": "2023-02-10 to 2023-03-31",
+      "rates": [
+        {
+          "room_name": "Deluxe King/Twin",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "765000"
+        },
+        {
+          "room_name": "Deluxe Triple",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1105000"
+        },
+        {
+          "room_name": "Executive Suite",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1317500"
+        },
+        {
+          "room_name": "Grand Suite",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1487500"
+        },
+        {
+          "room_name": "Royal Suite",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "1742500"
+        },
+        {
+          "room_name": "Presidential Suite",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [],
+          "currency": "VND",
+          "price": "5950000"
+        }
+      ]
+    }
+  ],
+  "policies_raw_text": {
+    "extra_bed_policy": [
+      "Extra bed: 400,000 VND"
+    ],
+    "child_policy": [],
+    "meal_and_beverage_policy": [
+      "Room rate includes breakfast at the hotel",
+      "For Royal Suite room, the room rate applies to 4 adults per room per night, including breakfast at the hotel",
+      "For Deluxe Triple room, the room rate applies to 3 adults per room, including breakfast at the hotel",
+      "Complimentary tea, coffee and 2 bottles of mineral water in room daily",
+      "Breakfast charge is non-refundable if not used"
+    ],
+    "checkin_checkout_policy": [],
+    "cancellation_and_payment_policy": [
+      "This price list only applies to travel companies that have signed contracts with the hotel",
+      "Cannot be applied simultaneously with other travel companies that have different promotional pricing policies",
+      "This price list does not apply to room bookings that have been confirmed by the hotel before the start of the promotion program",
+      "Other policies are implemented in accordance with the regulations and terms and conditions specified in the contract signed between the two parties"
+    ],
+    "surcharges_and_other_notes": [
+      "Service fee, VAT tax and no commission included",
+      "Free use of gym room (Swimming pool is temporarily closed for maintenance until further notice)",
+      "Free wireless internet access"
+    ]
+  }
+}
+```

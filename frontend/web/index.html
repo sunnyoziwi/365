@@ -1,46 +1,413 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="frontend">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>frontend</title>
+  <title>365 Travel Agent</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    body { margin: 0; padding: 0; }
+
+    #marker-card {
+      position: fixed;
+      z-index: 9999;
+      display: none;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+      width: 284px;
+      overflow: hidden;
+      pointer-events: auto;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    #marker-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+    #marker-card .card-body { padding: 14px 16px 0; }
+    #marker-card .card-name  { font-size: 17px; font-weight: 700; color: #0d0d0d; margin: 0 0 4px; }
+    #marker-card .card-cat   { font-size: 12px; color: #888; margin: 0 0 5px; }
+    #marker-card .card-rat   { font-size: 13px; color: #444; margin: 0 0 8px; }
+    #marker-card .card-desc  {
+      font-size: 13px; color: #555; line-height: 1.5; margin: 0;
+      display: -webkit-box; -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    #marker-card .card-footer {
+      padding: 10px 16px 14px; display: flex; gap: 8px;
+    }
+    #marker-card .btn-save {
+      flex: 1; padding: 8px; border-radius: 20px;
+      border: 1px solid #ddd; background: white;
+      cursor: pointer; font-size: 13px; font-weight: 500;
+    }
+    #marker-card .btn-open {
+      flex: 2; padding: 8px; border-radius: 20px;
+      border: none; background: #0d0d0d; color: white;
+      cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    #marker-card .btn-save:hover { background: #f5f5f5; }
+    #marker-card .btn-open:hover { background: #333; }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
   <script src="flutter_bootstrap.js" async></script>
+
+  <!-- Marker card nằm ngoài Flutter — không bị gesture conflict -->
+  <div id="marker-card">
+    <img id="card-img" src="" alt="">
+    <div class="card-body">
+      <p class="card-name" id="card-name"></p>
+      <p class="card-cat"  id="card-cat"></p>
+      <p class="card-rat"  id="card-rat"></p>
+      <p class="card-desc" id="card-desc"></p>
+    </div>
+    <div class="card-footer">
+      <button class="btn-save" onclick="TravelMap.onSaveClick()">♡ Save</button>
+      <button class="btn-open" onclick="TravelMap.onCardClick()">View details →</button>
+    </div>
+  </div>
+
+  <script>
+  // ================================================================
+  // TRAVEL MAP — Google Maps JS API
+  // Mouse events native: không qua Dart↔JS bridge → instant response
+  // ================================================================
+
+  window.TravelMap = {
+    map: null,
+    markers: {},          // placeId → { marker, place }
+    highlightedIds: null, // null = hiện tất cả
+    currentCard: null,
+    hideTimer: null,
+    cardHovered: false,
+
+    // ── 1. Init map ──────────────────────────────────────
+    init(containerId, lat, lng, zoom) {
+      const el = document.getElementById(containerId);
+      if (!el) { console.error('Map container not found:', containerId); return; }
+
+      this.map = new google.maps.Map(el, {
+        center: { lat, lng },
+        zoom: zoom || 13,
+        disableDefaultUI: true,
+        zoomControl: true,
+        clickableIcons: false,
+        styles: [
+          { featureType: 'poi',     stylers: [{ visibility: 'off' }] },
+          { featureType: 'transit', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
+        ],
+      });
+
+      // Click map → ẩn card, notify Flutter
+      this.map.addListener('click', () => {
+        this.hideCard(true);
+        this._toFlutter('mapClick', {});
+      });
+
+      // Card hover — giữ card khi chuột di từ marker sang card
+      const card = document.getElementById('marker-card');
+      card.addEventListener('mouseenter', () => {
+        this.cardHovered = true;
+        clearTimeout(this.hideTimer);
+      });
+      card.addEventListener('mouseleave', () => {
+        this.cardHovered = false;
+        this._scheduleHide();
+      });
+
+      console.log('✅ TravelMap initialized');
+    },
+
+    // ── 2. Thêm marker ───────────────────────────────────
+    addMarker(placeJson) {
+      const place = typeof placeJson === 'string' ? JSON.parse(placeJson) : placeJson;
+      if (!place.lat || !place.lng) return;
+
+      // Xóa marker cũ nếu có
+      this.removeMarker(place.placeId);
+
+      const marker = new google.maps.Marker({
+        position: { lat: place.lat, lng: place.lng },
+        map: this.map,
+        icon: this._makePillIcon(place, false),
+        zIndex: 1,
+        optimized: false, // bắt buộc để mouse events chính xác
+      });
+
+      // ── Mouse events NATIVE — không qua bridge ──
+      marker.addListener('mouseover', () => {
+        clearTimeout(this.hideTimer);
+        this._showCard(place, marker);
+        this._setSelected(place.placeId, true);
+      });
+
+      marker.addListener('mouseout', () => {
+        this._scheduleHide(place.placeId);
+      });
+
+      marker.addListener('click', () => {
+        this.hideCard(true);
+        this._toFlutter('markerClick', { placeId: place.placeId });
+      });
+
+      this.markers[place.placeId] = { marker, place };
+    },
+
+    // ── 3. Xóa marker ────────────────────────────────────
+    removeMarker(placeId) {
+      if (this.markers[placeId]) {
+        this.markers[placeId].marker.setMap(null);
+        delete this.markers[placeId];
+      }
+    },
+
+    // ── 4. Clear tất cả markers ──────────────────────────
+    clearMarkers() {
+      Object.keys(this.markers).forEach(id => this.removeMarker(id));
+    },
+
+    // ── 5. Highlight: chỉ hiện markers trong set ─────────
+    setHighlighted(placeIds) {
+      // placeIds = null → tất cả hiện
+      // placeIds = ['id1','id2'] → chỉ hiện ids này
+      this.highlightedIds = placeIds ? new Set(placeIds) : null;
+      Object.entries(this.markers).forEach(([id, { marker }]) => {
+        const show = !this.highlightedIds || this.highlightedIds.has(id);
+        marker.setVisible(show);
+      });
+    },
+
+    // ── 6. Pan camera ─────────────────────────────────────
+    panTo(lat, lng, zoom) {
+      if (!this.map) return;
+      this.map.panTo({ lat, lng });
+      if (zoom) this.map.setZoom(zoom);
+    },
+
+    // ── PRIVATE: Hiện marker card ─────────────────────────
+    _showCard(place, marker) {
+      this.currentCard = place;
+      const card = document.getElementById('marker-card');
+
+      // Set nội dung
+      const img = document.getElementById('card-img');
+      if (place.photoUrls && place.photoUrls.length > 0) {
+        img.src = place.photoUrls[0];
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+      document.getElementById('card-name').textContent = place.name || '';
+      document.getElementById('card-cat').textContent  = place.category || '';
+      const rc = place.reviewCount >= 1000
+        ? `(${(place.reviewCount/1000).toFixed(1)}k)`
+        : `(${place.reviewCount || 0})`;
+      document.getElementById('card-rat').textContent  =
+        `★ ${place.rating || ''} ${rc}`;
+      document.getElementById('card-desc').textContent = place.description || '';
+
+      // Tính vị trí pixel của marker → đặt card phía trên
+      const proj = this.map.getProjection();
+      if (!proj) { card.style.display = 'block'; return; }
+
+      const mapBounds = this.map.getBounds();
+      if (!mapBounds) { card.style.display = 'block'; return; }
+
+      const point    = proj.fromLatLngToPoint(marker.getPosition());
+      const topRight = proj.fromLatLngToPoint(mapBounds.getNorthEast());
+      const botLeft  = proj.fromLatLngToPoint(mapBounds.getSouthWest());
+      const scale    = Math.pow(2, this.map.getZoom());
+
+      const mapEl   = this.map.getDiv();
+      const mapRect = mapEl.getBoundingClientRect();
+
+      const px = (point.x - botLeft.x) * scale + mapRect.left;
+      const py = (point.y - topRight.y) * scale + mapRect.top;
+
+      const cardW = 284, cardH = 380, gap = 12;
+      let left = px - cardW / 2;
+      let top  = py - cardH - gap;
+
+      left = Math.max(8, Math.min(window.innerWidth  - cardW - 8, left));
+      if (top < 8) top = py + gap + 28; // flip xuống nếu không đủ chỗ trên
+      top = Math.max(8, Math.min(window.innerHeight - cardH - 8, top));
+
+      card.style.left    = left + 'px';
+      card.style.top     = top + 'px';
+      card.style.display = 'block';
+    },
+
+    // ── PRIVATE: Ẩn card ──────────────────────────────────
+    hideCard(immediate) {
+      clearTimeout(this.hideTimer);
+      document.getElementById('marker-card').style.display = 'none';
+      if (this.currentCard) {
+        this._setSelected(this.currentCard.placeId, false);
+        this.currentCard = null;
+      }
+    },
+
+    _scheduleHide(placeId) {
+      clearTimeout(this.hideTimer);
+      this.hideTimer = setTimeout(() => {
+        if (!this.cardHovered) this.hideCard(false);
+      }, 180);
+    },
+
+    // ── PRIVATE: Đổi màu marker ───────────────────────────
+    _setSelected(placeId, selected) {
+      const entry = this.markers[placeId];
+      if (!entry) return;
+      entry.marker.setIcon(this._makePillIcon(entry.place, selected));
+      entry.marker.setZIndex(selected ? 10 : 1);
+    },
+
+    // ── PRIVATE: Vẽ pill icon bằng Canvas ─────────────────
+    _makePillIcon(place, selected) {
+      const sc      = 2;    // 2x resolution
+      const h1      = 30;   // chiều cao pill thực
+      const pad     = 10;
+      const gap     = 5;
+      const fs      = 11;   // font size
+
+      const bg    = selected ? '#0a0a0a' : '#ffffff';
+      const fg    = selected ? '#ffffff' : '#0d0d0d';
+      const fgSub = selected ? 'rgba(255,255,255,0.65)' : '#777777';
+
+      const emoji = this._emoji(place.category);
+      const price = this._price(place.category);
+      const name  = (place.name || '').length > 16
+        ? place.name.substring(0, 14) + '...'
+        : (place.name || '');
+
+      // Đo text
+      const tmp = document.createElement('canvas').getContext('2d');
+      tmp.font = `${fs * sc}px -apple-system, sans-serif`;
+      const eW = tmp.measureText(emoji).width;
+      const pW = tmp.measureText(price).width;
+      const nW = tmp.measureText(name).width;
+
+      const contentW = eW + gap*sc + pW + gap*sc + nW;
+      const W = Math.ceil(contentW + pad * 2 * sc) + sc * 4;
+      const H = Math.ceil(h1 * sc) + sc * 8;
+
+      const canvas = document.createElement('canvas');
+      canvas.width  = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const ox = sc * 2, oy = sc * 3;
+      const w  = W - sc * 4;
+      const h  = h1 * sc;
+      const r  = h / 2;
+
+      // Shadow
+      ctx.shadowColor   = selected ? 'rgba(0,0,0,0.40)' : 'rgba(0,0,0,0.20)';
+      ctx.shadowBlur    = selected ? 10 : 7;
+      ctx.shadowOffsetY = selected ? 4  : 3;
+
+      // Pill path
+      ctx.beginPath();
+      ctx.moveTo(ox + r, oy);
+      ctx.lineTo(ox + w - r, oy);
+      ctx.arcTo(ox+w, oy,   ox+w, oy+r,   r);
+      ctx.lineTo(ox+w, oy+h-r);
+      ctx.arcTo(ox+w, oy+h, ox+w-r, oy+h, r);
+      ctx.lineTo(ox+r, oy+h);
+      ctx.arcTo(ox,   oy+h, ox,   oy+h-r, r);
+      ctx.lineTo(ox,  oy+r);
+      ctx.arcTo(ox,   oy,   ox+r, oy,     r);
+      ctx.closePath();
+
+      ctx.fillStyle = bg;
+      ctx.fill();
+
+      // Viền
+      if (!selected) {
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = '#999';
+        ctx.lineWidth   = 1.5 * sc;
+        ctx.stroke();
+      }
+
+      ctx.shadowColor = 'transparent';
+
+      // Paint text
+      const ty = oy + h / 2;
+      let x = ox + pad * sc;
+
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = fg;
+      ctx.font = `${fs * sc}px -apple-system, sans-serif`;
+      ctx.fillText(emoji, x, ty); x += eW + gap * sc;
+
+      ctx.fillStyle = fgSub;
+      ctx.font = `700 ${(fs-1) * sc}px -apple-system, sans-serif`;
+      ctx.fillText(price, x, ty); x += pW + gap * sc;
+
+      ctx.fillStyle = fg;
+      ctx.font = `700 ${fs * sc}px -apple-system, sans-serif`;
+      ctx.fillText(name, x, ty);
+
+      return {
+        url: canvas.toDataURL(),
+        scaledSize: new google.maps.Size(W / sc, H / sc),
+        anchor: new google.maps.Point(W / sc / 2, (H - sc) / sc),
+      };
+    },
+
+    _emoji(cat) {
+      const c = (cat || '').toLowerCase();
+      if (c.includes('restaurant') || c.includes('food') || c.includes('vietnamese')) return '🍽';
+      if (c.includes('cafe') || c.includes('coffee'))   return '☕';
+      if (c.includes('bar')  || c.includes('drink'))    return '🍸';
+      if (c.includes('hotel') || c.includes('lodging') || c.includes('resort')) return '🏨';
+      if (c.includes('museum') || c.includes('gallery')) return '🏛';
+      if (c.includes('park')  || c.includes('garden'))  return '🌿';
+      if (c.includes('beach'))                           return '🏖';
+      if (c.includes('temple') || c.includes('pagoda')) return '⛩';
+      if (c.includes('shop') || c.includes('mall'))     return '🛍';
+      return '📍';
+    },
+
+    _price(cat) {
+      const c = (cat || '').toLowerCase();
+      if (c.includes('luxury') || c.includes('fine dining')) return '$$$';
+      if (c.includes('hotel') || c.includes('resort') || c.includes('restaurant')) return '$$';
+      return '$';
+    },
+
+    // ── Notify Flutter qua CustomEvent ────────────────────
+    _toFlutter(type, data) {
+      window.dispatchEvent(new CustomEvent('travelMapEvent', {
+        detail: { type, ...data }
+      }));
+    },
+
+    // ── Card button callbacks ──────────────────────────────
+    onCardClick() {
+      if (this.currentCard) {
+        this._toFlutter('cardClick', { placeId: this.currentCard.placeId });
+        this.hideCard(true);
+      }
+    },
+    onSaveClick() {
+      if (this.currentCard) {
+        this._toFlutter('saveClick', { placeId: this.currentCard.placeId });
+      }
+    },
+  };
+  </script>
+
+  <!-- Google Maps JS API — thay YOUR_API_KEY -->
+  <script
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBBfIajnMMISVqJX3CHnf622VW6hLpHe0Q"
+    async defer>
+  </script>
 </body>
 </html>

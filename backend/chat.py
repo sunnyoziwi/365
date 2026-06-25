@@ -1,4 +1,0 @@
-def chat():
-
-    return
-

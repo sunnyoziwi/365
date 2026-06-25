@@ -1,0 +1,202 @@
+```json
+{
+  "hotel_information": {
+    "hotel_name": "Golden Boutique Hotel Măng Đen"
+  },
+  "contract_information": {
+    "contract_name": "Spring of Life",
+    "validity_start_date": "2025-02-12",
+    "validity_end_date": "2025-05-31"
+  },
+  "room_information": [
+    {
+      "room_name": "Deluxe Twin",
+      "room_category": "Deluxe Twin",
+      "size_sqm": "26",
+      "number_of_rooms": "32",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": "No"
+    },
+    {
+      "room_name": "Executive Deluxe",
+      "room_category": "Executive Deluxe",
+      "size_sqm": "28",
+      "number_of_rooms": "12",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": "No"
+    },
+    {
+      "room_name": "Deluxe Suite",
+      "room_category": "Deluxe Suite",
+      "size_sqm": "30",
+      "number_of_rooms": "6",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": "Yes"
+    },
+    {
+      "room_name": "Grande Suite",
+      "room_category": "Grande Suite",
+      "size_sqm": "46",
+      "number_of_rooms": "12",
+      "bed_types": [],
+      "max_occupancy": "",
+      "extra_bed_allowed": "Yes"
+    }
+  ],
+  "seasonal_rates": [
+    {
+      "season_name": "Spring of Life - February to May 2025",
+      "date_range": "2025-02-12 to 2025-05-31",
+      "rates": [
+        {
+          "room_name": "Deluxe Twin",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ],
+          "currency": "VND",
+          "price": "1,600,000"
+        },
+        {
+          "room_name": "Deluxe Twin",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [
+            "Friday",
+            "Saturday"
+          ],
+          "currency": "VND",
+          "price": "1,750,000"
+        },
+        {
+          "room_name": "Executive Deluxe",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ],
+          "currency": "VND",
+          "price": "1,750,000"
+        },
+        {
+          "room_name": "Executive Deluxe",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [
+            "Friday",
+            "Saturday"
+          ],
+          "currency": "VND",
+          "price": "1,900,000"
+        },
+        {
+          "room_name": "Deluxe Suite",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ],
+          "currency": "VND",
+          "price": "1,950,000"
+        },
+        {
+          "room_name": "Deluxe Suite",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [
+            "Friday",
+            "Saturday"
+          ],
+          "currency": "VND",
+          "price": "2,100,000"
+        },
+        {
+          "room_name": "Grande Suite",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ],
+          "currency": "VND",
+          "price": "3,350,000"
+        },
+        {
+          "room_name": "Grande Suite",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [
+            "Friday",
+            "Saturday"
+          ],
+          "currency": "VND",
+          "price": "3,500,000"
+        },
+        {
+          "room_name": "Extra bed / Mattress",
+          "market_type": "FIT",
+          "applicable_nationality": [],
+          "applicable_days": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+          ],
+          "currency": "VND",
+          "price": "700,000"
+        }
+      ]
+    }
+  ],
+  "policies_raw_text": {
+    "extra_bed_policy": [
+      "Extra bed / mattress surcharge: VND 700,000 Net / 1 room / 1 night. Maximum 1 extra bed or mattress per room (applicable to Deluxe Suite and Grande Suite rooms).",
+      "Extra bed / mattress can only be provided for Deluxe Suite and Grande Suite rooms."
+    ],
+    "child_policy": [
+      "Children under 6 years old staying with parents, complimentary breakfast. Maximum 2 children per room.",
+      "Children from 6-11 years old staying with parents, surcharge: VND 150,000 per child (includes breakfast).",
+      "Children from 12 years old and above, charged as adults.",
+      "Child surcharge fees are calculated according to the date and month of birth at the time of check-in."
+    ],
+    "meal_and_beverage_policy": [
+      "One night stay at Golden Boutique Hotel Măng Đen with breakfast menu for 2 guests.",
+      "Complimentary swimming pool.",
+      "Complimentary internet service in room.",
+      "Complimentary tea and coffee."
+    ],
+    "checkin_checkout_policy": [
+      "Early check-in from 2-5 hours earlier than scheduled time: charge 50% of room rate.",
+      "Early check-in more than 5 hours earlier than scheduled time: charge 100% of room rate.",
+      "Late check-out from 12:00 - 18:00 compared to scheduled time: charge 50% of room rate.",
+      "Late check-out after 18:00 compared to scheduled time: charge 100% of room rate."
+    ],
+    "cancellation_and_payment_policy": [],
+    "surcharges_and_other_notes": [
+      "Holiday and Tet surcharge (weekend room rate + VND 200,000 per room)."
+    ]
+  }
+}
+```

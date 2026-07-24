@@ -1,4 +1,4 @@
-import '../../domain/entities/map_item.dart';
+import 'package:frontend/core/domain/entities/map_item.dart';
 
 abstract class MapState {}
 

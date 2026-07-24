@@ -1,5 +1,5 @@
-import 'package:frontend/features/map/domain/entities/map_item.dart';
-import 'package:frontend/features/place/data/models/place_model.dart';
+import 'package:frontend/core/domain/entities/map_item.dart';
+import 'package:frontend/core/data/models/place_model.dart';
 
 class MapItemModel extends MapItem {
   MapItemModel({

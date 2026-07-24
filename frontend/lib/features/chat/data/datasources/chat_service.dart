@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:frontend/core/contants/api_urls.dart';
 import 'package:http/http.dart' as http;
-import 'package:frontend/features/chat/data/models/chat_model.dart';
-import 'package:frontend/features/place/data/models/place_model.dart';
+import 'package:frontend/features/chat/domain/entities/chat_message.dart';
+import 'package:frontend/core/data/models/place_model.dart';
 
 // Di chuyển từ lib/service/chat_service.dart — chỉ update imports
 class ChatService {

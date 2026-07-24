@@ -5,6 +5,7 @@ import requests
 import re
 import uuid
 from datetime import datetime
+from typing import Optional
 from urllib.parse import urlparse
 from fastapi import FastAPI, Query
 from fastapi.responses import StreamingResponse
@@ -240,7 +241,7 @@ async def save_message(conversation_id: str, role: str, content: str,
         upsert=True,
     )
 
-async def get_or_create_conversation(conversation_id: str | None) -> str:
+async def get_or_create_conversation(conversation_id: Optional[str]) -> str:
     """Trả về conversation_id hiện có hoặc tạo mới"""
     if conversation_id:
         doc = await history_collection.find_one({"conversation_id": conversation_id})

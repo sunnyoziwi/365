@@ -1,17 +1,20 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:frontend/features/chat/data/models/chat_model.dart';
-import 'package:frontend/features/map/domain/entities/map_item.dart';
-import 'package:frontend/features/map/presentation/pages/map.dart';
-import 'package:frontend/features/place/data/models/place_model.dart';
-import 'package:frontend/features/place/presentation/widgets/place_detail_card.dart';
+import 'package:frontend/features/chat/domain/entities/chat_message.dart';
+import 'package:frontend/core/domain/entities/map_item.dart';
+import 'package:frontend/core/common/widgets/map_widget.dart';
+import 'package:frontend/core/data/models/place_model.dart';
+import 'package:frontend/core/common/widgets/place_detail_card.dart';
 import 'package:frontend/features/chat/data/datasources/chat_service.dart';
-import 'package:frontend/features/conversation/data/datasources/conversation_remote_datasource.dart';
-import 'package:http/http.dart' as http;
+import 'package:frontend/core/data/datasources/conversation_remote_datasource.dart';
+import 'package:frontend/features/trip/data/datasources/trip_remote_datasource.dart';
+import 'package:frontend/features/trip/domain/entities/trip.dart';
 import 'package:frontend/core/config/theme/app_theme.dart';
+import 'package:frontend/core/common/widgets/toast.dart';
 import 'package:frontend/features/chat/presentation/widgets/grid_message.dart';
 import 'package:frontend/features/chat/presentation/widgets/row_message.dart';
+import 'package:frontend/features/chat/presentation/widgets/trip_dropdown.dart';
+import 'package:frontend/features/chat/presentation/widgets/dot_loading_indicator.dart';
 
 // =====================================================
 // CHAT PAGE
@@ -54,7 +57,7 @@ class _ChatPageState extends State<ChatPage> {
   String? _conversationId;
 
   // Trip dropdown
-  List<Map<String, String>> _trips = [];
+  List<Trip> _trips = [];
   String? _selectedTripId;
 
   // Map state
@@ -116,23 +119,16 @@ class _ChatPageState extends State<ChatPage> {
     setState(() => _loadingHistory = true);
 
     try {
-      final r = await http.get(
-        Uri.parse(
-          'http://localhost:8000/api/conversations/$conversationId'
-          '?limit=$_pageSize&skip=$_messageSkip',
-        ),
+      final data = await _chatService.loadHistory(
+        conversationId,
+        limit: _pageSize,
+        skip: _messageSkip,
       );
 
-      if (r.statusCode != 200) {
-        _addWelcomeMessage();
-        return;
-      }
-
-      final data = jsonDecode(r.body);
-      final messages = data['messages'] as List? ?? [];
+      final rawMessages = data['messages'] as List? ?? [];
       final total = data['total'] as int? ?? 0;
       _hasMoreMessages = data['has_more'] as bool? ?? false;
-      _messageSkip = total - messages.length;
+      _messageSkip = total - rawMessages.length;
 
       // Khôi phục trip đã gắn vào conversation này từ DB
       final savedTripId = data['trip_id'] as String?;
@@ -144,37 +140,18 @@ class _ChatPageState extends State<ChatPage> {
         });
       }
 
-      if (messages.isEmpty) {
+      if (rawMessages.isEmpty) {
         _addWelcomeMessage();
         return;
       }
 
-      final List<ChatMessage> loaded = [];
-      for (final msg in messages) {
-        final role = msg['role'] as String? ?? 'user';
-        final content = msg['content'] as String? ?? '';
-        if (content.isEmpty) continue;
-
-        final chatMsg = ChatMessage(
-          isUser: role == 'user',
-          text: content,
-          format: (msg['format'] as String?) == 'ROW'
-              ? ChatFormat.row
-              : ChatFormat.grid,
-        );
-
-        final placesRaw = msg['places'] as List?;
-        if (placesRaw != null) {
-          chatMsg.places = placesRaw
-              .map((p) => PlaceModel.fromJson(p as Map<String, dynamic>))
-              .toList();
-          for (final place in chatMsg.places) {
-            if (!_allPlacesOnMap.any((p) => p.placeId == place.placeId)) {
-              _allPlacesOnMap.add(place);
-            }
+      final loaded = _chatService.parseMessages(rawMessages);
+      for (final chatMsg in loaded) {
+        for (final place in chatMsg.places) {
+          if (!_allPlacesOnMap.any((p) => p.placeId == place.placeId)) {
+            _allPlacesOnMap.add(place);
           }
         }
-        loaded.add(chatMsg);
       }
 
       if (mounted) {
@@ -210,26 +187,15 @@ class _ChatPageState extends State<ChatPage> {
   }
 
   Future<void> _loadTrips() async {
-    try {
-      final r = await http.get(Uri.parse('http://localhost:8000/api/trips'));
-      if (r.statusCode == 200) {
-        final list = jsonDecode(r.body) as List;
-        final trips = list
-            .map(
-              (j) => {
-                'trip_id': j['trip_id']?.toString() ?? '',
-                'title': j['title']?.toString() ?? 'New Trip',
-              },
-            )
-            .toList();
-        setState(() {
-          _trips = trips;
-          // Nếu _selectedTripId đã được set từ DB nhưng trips chưa load
-          // thì giờ trips đã có → validValue trong dropdown sẽ hiện đúng
-          // Không cần làm gì thêm, setState này tự trigger rebuild
-        });
-      }
-    } catch (_) {}
+    final trips = await TripService.fetchTrips();
+    if (mounted) {
+      setState(() {
+        _trips = trips;
+        // Nếu _selectedTripId đã được set từ DB nhưng trips chưa load
+        // thì giờ trips đã có → validValue trong dropdown sẽ hiện đúng
+        // Không cần làm gì thêm, setState này tự trigger rebuild
+      });
+    }
   }
 
   /// User chọn trip ở dropdown → gắn (move) conversation hiện tại vào trip
@@ -241,65 +207,16 @@ class _ChatPageState extends State<ChatPage> {
 
     await ConversationService.linkToTrip(_conversationId!, tripId);
 
-    final tripTitle =
-        _trips.firstWhere(
-          (t) => t['trip_id'] == tripId,
-          orElse: () => {'title': 'the trip'},
-        )['title'] ??
-        'the trip';
+    final tripTitle = _trips
+        .firstWhere(
+          (t) => t.tripId == tripId,
+          orElse: () => Trip(tripId: '', title: 'the trip'),
+        )
+        .title;
 
-    if (mounted) _showToast('Chat moved to $tripTitle');
+    if (mounted) showAppToast(context, 'Chat moved to $tripTitle');
 
     widget.onTripLinked?.call(tripId);
-  }
-
-  void _showToast(String message) {
-    OverlayEntry? entry;
-    entry = OverlayEntry(
-      builder: (_) => Positioned(
-        right: 24,
-        bottom: 24,
-        child: Material(
-          color: Colors.transparent,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppTheme.primary,
-              borderRadius: BorderRadius.circular(10),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.check_circle, color: Colors.white, size: 16),
-                const SizedBox(width: 8),
-                Text(
-                  message,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    Overlay.of(context).insert(entry);
-    Future.delayed(const Duration(seconds: 3), () {
-      entry?.remove();
-      entry = null;
-    });
   }
 
   // ==========================================
@@ -547,7 +464,7 @@ class _ChatPageState extends State<ChatPage> {
   // ==========================================
 
   Widget _buildMessageUI(ChatMessage msg) {
-    if (msg.isLoading) return const _DotLoadingIndicator();
+    if (msg.isLoading) return const DotLoadingIndicator();
 
     final bool isHighlighted = _highlightedMessageId == msg.id;
     final Widget content;
@@ -656,7 +573,7 @@ class _ChatPageState extends State<ChatPage> {
                               ),
                               const Spacer(),
                               if (_trips.isNotEmpty)
-                                _TripDropdown(
+                                TripDropdown(
                                   trips: _trips,
                                   selectedTripId: _selectedTripId,
                                   onChanged: _onTripSelected,
@@ -893,149 +810,3 @@ class _ChatPageState extends State<ChatPage> {
   }
 }
 
-// =====================================================
-// LOADING DOTS
-// =====================================================
-
-class _DotLoadingIndicator extends StatefulWidget {
-  const _DotLoadingIndicator();
-  @override
-  State<_DotLoadingIndicator> createState() => _DotLoadingIndicatorState();
-}
-
-class _DotLoadingIndicatorState extends State<_DotLoadingIndicator>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (_, __) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(3, (i) {
-          final t = ((_ctrl.value * 3) - i).clamp(0.0, 1.0);
-          final scale = t < 0.5 ? 1.0 + t * 0.6 : 1.3 - (t - 0.5) * 0.6;
-          return Container(
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            child: Transform.scale(
-              scale: scale,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade400,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-}
-
-// =====================================================
-// TRIP DROPDOWN
-// =====================================================
-
-class _TripDropdown extends StatelessWidget {
-  final List<Map<String, String>> trips;
-  final String? selectedTripId;
-  final void Function(String?) onChanged;
-
-  const _TripDropdown({
-    required this.trips,
-    required this.selectedTripId,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // Chỉ dùng selectedTripId nếu nó thực sự có trong list trips
-    // Tránh lỗi khi trips chưa load xong hoặc trip đã bị xóa
-    final validValue =
-        selectedTripId != null &&
-            trips.any((t) => t['trip_id'] == selectedTripId)
-        ? selectedTripId
-        : null;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(20),
-        color: Colors.white,
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: validValue,
-          hint: const Row(
-            children: [
-              Icon(Icons.add, size: 14, color: Colors.grey),
-              SizedBox(width: 4),
-              Text(
-                'Add to trip',
-                style: TextStyle(fontSize: 13, color: Colors.grey),
-              ),
-            ],
-          ),
-          isDense: true,
-          icon: const Icon(
-            Icons.keyboard_arrow_down,
-            size: 16,
-            color: Colors.grey,
-          ),
-          items: [
-            const DropdownMenuItem<String>(
-              value: null,
-              child: Row(
-                children: [
-                  Icon(Icons.add, size: 14, color: Colors.grey),
-                  SizedBox(width: 6),
-                  Text('No trip', style: TextStyle(fontSize: 13)),
-                ],
-              ),
-            ),
-            ...trips.map(
-              (t) => DropdownMenuItem<String>(
-                value: t['trip_id'],
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.map_outlined,
-                      size: 14,
-                      color: AppTheme.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      t['title'] ?? '',
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-          onChanged: onChanged,
-        ),
-      ),
-    );
-  }
-}

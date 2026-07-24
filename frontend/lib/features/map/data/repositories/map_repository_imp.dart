@@ -1,5 +1,5 @@
-import 'package:frontend/features/map/domain/repositories/map_repositories.dart';
-import '../../domain/entities/map_item.dart';
+import 'package:frontend/features/map/domain/repository/map_repositories.dart';
+import 'package:frontend/core/domain/entities/map_item.dart';
 import '../datasources/map_remote_datasource.dart';
 
 class MapRepositoryImpl implements MapRepository {

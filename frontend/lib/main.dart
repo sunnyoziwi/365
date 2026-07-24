@@ -1,5 +1,5 @@
-import 'package:frontend/features/conversation/data/models/conversation_model.dart';
-import 'package:frontend/features/conversation/data/datasources/conversation_remote_datasource.dart';
+import 'package:frontend/core/data/models/conversation_model.dart';
+import 'package:frontend/core/data/datasources/conversation_remote_datasource.dart';
 import 'package:flutter/material.dart';
 import 'package:frontend/core/config/theme/app_theme.dart';
 import 'package:frontend/features/chat/presentation/pages/chat_page.dart';
@@ -265,38 +265,46 @@ class _MainLayoutState extends State<MainLayout> {
           ),
           const SizedBox(height: 32),
 
-          _SidebarItem(
-            icon: Icons.chat_bubble_outline, selectedIcon: Icons.chat_bubble,
-            label: 'Chat', isSelected: _selectedIndex == 0,
-            isExpanded: _isExpanded, onTap: () => _onTabSelected(0),
-          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment:
+                    _isExpanded ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+                children: [
+                  _SidebarItem(
+                    icon: Icons.chat_bubble_outline, selectedIcon: Icons.chat_bubble,
+                    label: 'Chat', isSelected: _selectedIndex == 0,
+                    isExpanded: _isExpanded, onTap: () => _onTabSelected(0),
+                  ),
 
-          if (_isExpanded && _selectedIndex == 0) ...[
-            const SizedBox(height: 4),
-            _buildConversationList(),
-            const SizedBox(height: 8),
-          ] else
-            const SizedBox(height: 16),
+                  if (_isExpanded && _selectedIndex == 0) ...[
+                    const SizedBox(height: 4),
+                    _buildConversationList(),
+                    const SizedBox(height: 8),
+                  ] else
+                    const SizedBox(height: 16),
 
-          _SidebarItem(
-            icon: Icons.map_outlined, selectedIcon: Icons.map,
-            label: 'Trips', isSelected: _selectedIndex == 1,
-            isExpanded: _isExpanded, onTap: () => _onTabSelected(1),
+                  _SidebarItem(
+                    icon: Icons.map_outlined, selectedIcon: Icons.map,
+                    label: 'Trips', isSelected: _selectedIndex == 1,
+                    isExpanded: _isExpanded, onTap: () => _onTabSelected(1),
+                  ),
+                  const SizedBox(height: 16),
+                  _SidebarItem(
+                    icon: Icons.bookmark_border, selectedIcon: Icons.bookmark,
+                    label: 'Saved', isSelected: _selectedIndex == 2,
+                    isExpanded: _isExpanded, onTap: () => _onTabSelected(2),
+                  ),
+                  const SizedBox(height: 16),
+                  _SidebarItem(
+                    icon: Icons.grid_view, selectedIcon: Icons.grid_view_rounded,
+                    label: 'Tour', isSelected: _selectedIndex == 3,
+                    isExpanded: _isExpanded, onTap: () => _onTabSelected(3),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 16),
-          _SidebarItem(
-            icon: Icons.bookmark_border, selectedIcon: Icons.bookmark,
-            label: 'Saved', isSelected: _selectedIndex == 2,
-            isExpanded: _isExpanded, onTap: () => _onTabSelected(2),
-          ),
-          const SizedBox(height: 16),
-          _SidebarItem(
-            icon: Icons.grid_view, selectedIcon: Icons.grid_view_rounded,
-            label: 'Tour', isSelected: _selectedIndex == 3,
-            isExpanded: _isExpanded, onTap: () => _onTabSelected(3),
-          ),
-
-          const Spacer(),
 
           _SidebarItem(
             icon: _isExpanded ? Icons.keyboard_double_arrow_left : Icons.keyboard_double_arrow_right,

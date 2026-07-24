@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/core/config/theme/app_theme.dart';
-import 'package:frontend/features/place/data/models/place_model.dart';
+import 'package:frontend/core/data/models/place_model.dart';
 import 'package:frontend/features/chat/presentation/widgets/shared_widgets.dart';
 
 // =====================================================

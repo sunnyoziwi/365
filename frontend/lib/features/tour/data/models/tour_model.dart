@@ -1,30 +1,27 @@
 // Di chuyển từ lib/model/tour_model.dart
-class TourItineraryDay {
-  final String day;
-  final String content;
-  const TourItineraryDay({required this.day, required this.content});
-  factory TourItineraryDay.fromJson(Map<String, dynamic> j) => TourItineraryDay(
+import 'package:frontend/features/tour/domain/entities/tour.dart';
+
+class TourItineraryDayModel extends TourItineraryDay {
+  const TourItineraryDayModel({required super.day, required super.content});
+
+  factory TourItineraryDayModel.fromJson(Map<String, dynamic> j) => TourItineraryDayModel(
         day:     j['day']     as String? ?? '',
         content: j['content'] as String? ?? '',
       );
 }
 
-class TourModel {
-  final String tourId, title, duration, location, link, price, imageUrl;
-  final List<TourItineraryDay> itinerary;
-  final List<String> included, excluded;
-
+class TourModel extends Tour {
   const TourModel({
-    required this.tourId,
-    required this.title,
-    this.duration  = '',
-    this.location  = '',
-    this.link      = '',
-    this.price     = 'Liên hệ',
-    this.imageUrl  = '',
-    this.itinerary = const [],
-    this.included  = const [],
-    this.excluded  = const [],
+    required super.tourId,
+    required super.title,
+    super.duration,
+    super.location,
+    super.link,
+    super.price,
+    super.imageUrl,
+    super.itinerary,
+    super.included,
+    super.excluded,
   });
 
   factory TourModel.fromJson(Map<String, dynamic> j) => TourModel(
@@ -36,19 +33,9 @@ class TourModel {
         price:     j['price']    as String? ?? 'Liên hệ',
         imageUrl:  j['image_url'] as String? ?? '',
         itinerary: (j['itinerary'] as List? ?? [])
-            .map((d) => TourItineraryDay.fromJson(d as Map<String, dynamic>))
+            .map((d) => TourItineraryDayModel.fromJson(d as Map<String, dynamic>))
             .toList(),
         included:  List<String>.from(j['included'] as List? ?? []),
         excluded:  List<String>.from(j['excluded'] as List? ?? []),
       );
-
-  int get numDays {
-    final m = RegExp(r'(\d+)').firstMatch(duration);
-    return m != null ? int.parse(m.group(1)!) : itinerary.length;
-  }
-
-  String get mainLocation {
-    final parts = location.split(' - ');
-    return parts.isNotEmpty ? parts.first.trim() : location;
-  }
 }

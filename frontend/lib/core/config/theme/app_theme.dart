@@ -82,6 +82,7 @@ class AppTheme {
     ),
     scaffoldBackgroundColor: Colors.white,
     cardColor: Colors.white,
+    canvasColor: AppColors.light.cardBg,
     dividerColor: const Color(0xFFEEEEEE),
     textTheme: const TextTheme(
       headlineLarge:  TextStyle(fontSize: 24, fontWeight: FontWeight.bold,  color: Color(0xFF1A1A1A)),
@@ -91,6 +92,29 @@ class AppTheme {
       bodyLarge:      TextStyle(fontSize: 15, fontWeight: FontWeight.normal,color: Color(0xFF2A2A2A)),
       bodyMedium:     TextStyle(fontSize: 13, fontWeight: FontWeight.normal,color: Color(0xFF555555)),
       bodySmall:      TextStyle(fontSize: 11, fontWeight: FontWeight.normal,color: Color(0xFF888888)),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: AppColors.light.cardBg,
+      surfaceTintColor: AppColors.light.cardBg,
+      elevation: 8,
+      shadowColor: Colors.black.withValues(alpha: 0.15),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppTheme.borderLight),
+      ),
+    ),
+    dropdownMenuTheme: DropdownMenuThemeData(
+      menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(AppColors.light.cardBg),
+        surfaceTintColor: WidgetStatePropertyAll(AppColors.light.cardBg),
+        elevation: const WidgetStatePropertyAll(8),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: AppTheme.borderLight),
+          ),
+        ),
+      ),
     ),
     extensions: const [AppColors.light],
   );
@@ -111,6 +135,7 @@ class AppTheme {
     ),
     scaffoldBackgroundColor: const Color(0xFF0D0D0D),
     cardColor: const Color(0xFF1A1A1A),
+    canvasColor: AppColors.dark.cardBg,
     dividerColor: const Color(0xFF2A2A2A),
     textTheme: const TextTheme(
       headlineLarge:  TextStyle(fontSize: 24, fontWeight: FontWeight.bold,  color: Color(0xFFF0F0F0)),
@@ -120,6 +145,29 @@ class AppTheme {
       bodyLarge:      TextStyle(fontSize: 15, fontWeight: FontWeight.normal,color: Color(0xFFE0E0E0)),
       bodyMedium:     TextStyle(fontSize: 13, fontWeight: FontWeight.normal,color: Color(0xFFAAAAAA)),
       bodySmall:      TextStyle(fontSize: 11, fontWeight: FontWeight.normal,color: Color(0xFF777777)),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: AppColors.dark.cardBg,
+      surfaceTintColor: AppColors.dark.cardBg,
+      elevation: 8,
+      shadowColor: Colors.black.withValues(alpha: 0.4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppColors.dark.cardBorder),
+      ),
+    ),
+    dropdownMenuTheme: DropdownMenuThemeData(
+      menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(AppColors.dark.cardBg),
+        surfaceTintColor: WidgetStatePropertyAll(AppColors.dark.cardBg),
+        elevation: const WidgetStatePropertyAll(8),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: AppColors.dark.cardBorder),
+          ),
+        ),
+      ),
     ),
     extensions: const [AppColors.dark],
   );

@@ -27,3 +27,6 @@ String       kDestinationPhoto(String q) =>
 // Saved
 const String kSaved              = '/api/saved';
 String       kSavedItem(String id) => '/api/saved/$id';
+
+// Image proxy
+String kImageProxy(String url) => '/api/image-proxy?url=${Uri.encodeComponent(url)}';

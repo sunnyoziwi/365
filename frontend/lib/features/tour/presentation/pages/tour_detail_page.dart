@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/core/config/theme/app_theme.dart';
-import 'package:frontend/features/itinerary/domain/entities/itinerary_day.dart';
+import 'package:frontend/core/domain/entities/itinerary_day.dart';
 import 'package:frontend/features/tour/data/models/tour_model.dart';
-import 'package:frontend/features/itinerary/presentation/widgets/itinerary_panel.dart';
+import 'package:frontend/core/common/widgets/itinerary_panel.dart';
 
 // =====================================================
 // TOUR DETAIL PAGE

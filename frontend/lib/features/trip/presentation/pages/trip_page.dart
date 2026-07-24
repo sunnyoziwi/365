@@ -1,215 +1,12 @@
 import 'dart:async';
-import 'dart:convert';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
 import 'package:flutter/material.dart';
 import 'package:frontend/core/config/theme/app_theme.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:frontend/core/data/models/place_model.dart';
+import 'package:frontend/features/trip/data/datasources/trip_remote_datasource.dart';
+import 'package:frontend/features/trip/domain/entities/trip.dart';
 import 'package:frontend/features/trip/presentation/pages/trip_detail_page.dart';
-
-// ─────────────────────────────────────────────────────
-// MODEL
-// ─────────────────────────────────────────────────────
-
-class Trip {
-  final String tripId;
-  String title;
-  final String destination;
-  final String destinationPlaceId;
-  final String dates;
-  final int numDays;
-  final String companions;
-  final String budget;
-  final String currency;
-  String imageUrl;
-
-  Trip({
-    required this.tripId,
-    required this.title,
-    required this.destination,
-    this.destinationPlaceId = '',
-    required this.dates,
-    this.numDays = 1,
-    required this.companions,
-    required this.budget,
-    required this.currency,
-    required this.imageUrl,
-  });
-
-  factory Trip.fromJson(Map<String, dynamic> j) => Trip(
-    tripId: j['trip_id'] ?? '',
-    title: j['title'] ?? 'New Trip',
-    destination: j['destination'] ?? '',
-    destinationPlaceId: j['destination_place_id'] ?? '',
-    dates: j['dates'] ?? '',
-    numDays: j['num_days'] ?? 1,
-    companions: j['companions'] ?? 'Solo',
-    budget: j['budget'] ?? 'Medium',
-    currency: j['currency'] ?? 'VND',
-    imageUrl: j['image_url'] ?? '',
-  );
-}
-
-// ─────────────────────────────────────────────────────
-// SERVICE
-// ─────────────────────────────────────────────────────
-
-// ─────────────────────────────────────────────────────
-// AUTOCOMPLETE MODEL
-// ─────────────────────────────────────────────────────
-
-class _PlaceSuggestion {
-  final String placeId;
-  final String name;
-  final String description;
-  final String photoUrl;
-
-  _PlaceSuggestion({
-    required this.placeId,
-    required this.name,
-    required this.description,
-    required this.photoUrl,
-  });
-
-  factory _PlaceSuggestion.fromJson(Map<String, dynamic> j) => _PlaceSuggestion(
-    placeId: j['place_id'] ?? '',
-    name: j['name'] ?? '',
-    description: j['description'] ?? '',
-    photoUrl: j['photo_url'] ?? '',
-  );
-}
-
-class TripService {
-  static Future<List<Trip>> fetchTrips() async {
-    try {
-      final r = await http.get(Uri.parse('http://localhost:8000/api/trips'));
-      if (r.statusCode == 200) {
-        return (jsonDecode(r.body) as List)
-            .map((j) => Trip.fromJson(j))
-            .toList();
-      }
-    } catch (_) {}
-    return [];
-  }
-
-  static Future<Trip?> createTrip(Map<String, dynamic> data) async {
-    final r = await http.post(
-      Uri.parse('http://localhost:8000/api/trips'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(data),
-    );
-    if (r.statusCode == 200) return Trip.fromJson(jsonDecode(r.body));
-    return null;
-  }
-
-  static Future<List<_PlaceSuggestion>> fetchAutocomplete(String q) async {
-    if (q.trim().length < 2) return [];
-    try {
-      final r = await http.get(
-        Uri.parse(
-          'http://localhost:8000/api/places/autocomplete?q=${Uri.encodeComponent(q)}',
-        ),
-      );
-      if (r.statusCode == 200) {
-        return (jsonDecode(r.body) as List)
-            .map((j) => _PlaceSuggestion.fromJson(j))
-            .toList();
-      }
-    } catch (e) {
-      debugPrint('Autocomplete error: $e');
-    }
-    return [];
-  }
-
-  static Future<void> deleteTrip(String id) =>
-      http.delete(Uri.parse('http://localhost:8000/api/trips/$id'));
-
-  static Future<void> renameTrip(String id, String title) => http.patch(
-    Uri.parse('http://localhost:8000/api/trips/$id'),
-    headers: {'Content-Type': 'application/json'},
-    body: jsonEncode({'title': title}),
-  );
-
-  static Future<void> updateTrip(String id, Map<String, dynamic> data) =>
-      http.patch(
-        Uri.parse('http://localhost:8000/api/trips/$id'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(data),
-      );
-
-  /// Lấy ảnh destination theo place_id — không lưu URL trực tiếp
-  /// vì photo reference của Google có thể đổi/expire theo thời gian.
-  static Future<String?> fetchPlacePhoto(String placeId) async {
-    if (placeId.isEmpty) return null;
-    try {
-      final r = await http.get(
-        Uri.parse('http://localhost:8000/api/places/photo/$placeId'),
-      );
-      if (r.statusCode == 200) {
-        final url = jsonDecode(r.body)['photo_url'] as String?;
-        return (url != null && url.isNotEmpty) ? url : null;
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  /// Fallback: lấy ảnh theo tên destination khi không có place_id
-  static Future<String?> fetchDestinationPhoto(String destination) async {
-    if (destination.trim().isEmpty) return null;
-    try {
-      final r = await http.get(
-        Uri.parse(
-          'http://localhost:8000/api/places/destination-photo'
-          '?q=${Uri.encodeComponent(destination)}',
-        ),
-      );
-      if (r.statusCode == 200) {
-        final url = jsonDecode(r.body)['photo_url'] as String?;
-        return (url != null && url.isNotEmpty) ? url : null;
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  /// Upload ảnh trip từ máy, trả về URL (base64 data URL tạm thời)
-  /// Sau này có thể đổi sang upload lên cloud storage
-  static Future<String?> pickAndUploadImage(String tripId) async {
-    final input = html.FileUploadInputElement()..accept = 'image/*';
-    input.click();
-
-    // Race giữa onChange (chọn file) và window focus (cancel)
-    // Dùng completer để resolve khi 1 trong 2 xảy ra
-    final picked = await Future.any([
-      input.onChange.first.then((_) => true),
-      // Khi user cancel, window nhận lại focus sau ~300ms
-      html.window.onFocus.first.then((_) async {
-        await Future.delayed(const Duration(milliseconds: 300));
-        return false;
-      }),
-    ]);
-
-    if (!picked) return null; // user bấm cancel
-
-    final file = input.files?.first;
-    if (file == null) return null;
-
-    // Đọc file thành base64
-    final reader = html.FileReader();
-    reader.readAsDataUrl(file);
-    await reader.onLoad.first;
-    final dataUrl = reader.result as String;
-
-    // Lưu vào DB qua PATCH
-    await http.patch(
-      Uri.parse('http://localhost:8000/api/trips/$tripId'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'image_url': dataUrl}),
-    );
-    return dataUrl;
-  }
-}
 
 // ─────────────────────────────────────────────────────
 // TRIP PAGE
@@ -782,7 +579,7 @@ class _TripCardState extends State<_TripCard> {
 // ─────────────────────────────────────────────────────
 
 class _SuggestionItem extends StatefulWidget {
-  final _PlaceSuggestion suggestion;
+  final PlaceSuggestion suggestion;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -1032,7 +829,7 @@ class _TripCreationDialogState extends State<TripCreationDialog> {
   );
 
   // Autocomplete state
-  List<_PlaceSuggestion> _suggestions = [];
+  List<PlaceSuggestion> _suggestions = [];
   bool _searching = false;
   final _destCtrl = TextEditingController();
 
@@ -1361,12 +1158,15 @@ class _TripCreationDialogState extends State<TripCreationDialog> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade300),
+                border: Border.all(color: AppTheme.borderDefault),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: _curr,
+                  borderRadius: BorderRadius.circular(12),
+                  dropdownColor: Theme.of(context).cardColor,
+                  style: TextStyle(fontSize: 14, color: AppTheme.textBody),
                   items: ['VND', 'USD', 'THB', 'IDR', 'MYR']
                       .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                       .toList(),
